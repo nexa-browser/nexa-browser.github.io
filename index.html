@@ -213,6 +213,8 @@ p{margin:0}
 .os .logo{width:48px;height:48px;border-radius:15px;background:var(--bg3);display:grid;place-items:center}
 .os .logo svg{width:24px;height:24px;fill:var(--ink)}
 .os h3{font-size:22px}
+.trust{margin-top:22px;color:var(--ink3);max-width:760px}.trust a{color:var(--ink);text-underline-offset:3px}
+.os li b{font-weight:600;color:var(--ink)}
 .os .spec{font-size:13.5px;color:var(--ink3)}
 .os ol{margin:0;padding-left:18px;font-size:14px;color:var(--ink2);display:flex;flex-direction:column;gap:6px}
 .os .btn{margin-top:auto;width:100%}
@@ -374,9 +376,10 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
   <div class="wrap">
     <div class="reveal" style="max-width:760px">
       <h2>Installe Nexa <em>en une minute.</em></h2>
-      <p class="lead" style="margin-top:18px">Un seul fichier, tout compris : bloqueur, assistant vocal, voix et VPN. Les mises à jour arrivent ensuite d'elles-mêmes.</p>
+      <p class="lead" style="margin-top:18px">Un seul fichier, tout compris : bloqueur, assistant vocal, voix et VPN. Ensuite, Nexa te prévient quand une nouvelle version sort.</p>
     </div>
     <div class="oses" id="oses"></div>
+    <p class="small trust">Nexa n'est pas encore signé par Microsoft ni par Apple : un avertissement au premier lancement est normal. Tout le code est public sur <a href="https://github.com/nexa-browser/Nexa">GitHub</a>.</p>
   </div>
 </section>
 </main>
@@ -406,12 +409,12 @@ const ICONS = {
 const DL = 'https://github.com/nexa-browser/Nexa/releases/latest/download/';
 const BUILDS = [
   { id: 'windows', name: 'Windows', spec: 'Windows 10 et 11 · 64 bits · 354 Mo', file: DL + 'Nexa-Setup.exe', label: 'Télécharger pour Windows', ready: true,
-    steps: ['Ouvre <code>Nexa-Setup.exe</code>.', 'Choisis le dossier, puis Installer.', 'Nexa s\'ouvre : c\'est prêt.'] },
+    steps: ['Ouvre <code>Nexa-Setup.exe</code>.', 'Si Windows affiche « Windows a protégé votre ordinateur » : <b>Informations complémentaires</b>, puis <b>Exécuter quand même</b>.', 'Choisis le dossier, puis Installer : Nexa s\'ouvre, c\'est prêt.'] },
   { id: 'mac', name: 'macOS', spec: 'macOS 12 et plus · Apple Silicon et Intel', file: DL + 'Nexa-mac-arm64.dmg', label: 'Télécharger pour Mac Apple Silicon', ready: true,
     alt: { file: DL + 'Nexa-mac-x64.dmg', label: 'Mac avec processeur Intel' },
-    steps: ['Ouvre le fichier .dmg.', 'Glisse Nexa dans Applications.', 'Premier lancement : clic droit sur Nexa, puis Ouvrir.'] },
+    steps: ['Ouvre le fichier .dmg et glisse Nexa dans Applications.', 'Lance Nexa. Si macOS le bloque : <b>Réglages Système › Confidentialité et sécurité</b>, puis <b>Ouvrir quand même</b>.', 'C\'est prêt, et seulement la première fois.'] },
   { id: 'linux', name: 'Linux', spec: 'AppImage · Ubuntu, Fedora, Debian… · 64 bits', file: DL + 'Nexa-linux.AppImage', label: 'Télécharger pour Linux', ready: true,
-    steps: ['Rends le fichier exécutable : <code>chmod +x Nexa*.AppImage</code>', 'Double-clique dessus.', 'Nexa s\'ajoute tout seul au menu des applications.'] },
+    steps: ['Rends le fichier exécutable : clic droit › Propriétés › Autoriser l\'exécution, ou <code>chmod +x Nexa-linux.AppImage</code>', 'Double-clique dessus.', 'Nexa s\'ajoute tout seul au menu des applications.'] },
 ];
 const ua = navigator.userAgent;
 const mine = /Mac|iPhone|iPad/.test(ua) ? 'mac' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows';
