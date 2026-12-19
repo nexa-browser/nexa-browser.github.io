@@ -200,6 +200,18 @@ p{margin:0}
 .feat .ic{width:44px;height:44px;border-radius:14px;background:var(--bg3);display:grid;place-items:center;margin-bottom:18px;color:var(--ink)}
 .feat .ic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .feat p{margin-top:8px;font-size:14.5px;color:var(--ink2)}
+#lecteur{display:grid;align-items:center;gap:22px;scroll-margin-top:100px}
+@media(min-width:600px){#lecteur{grid-column:span 2;grid-template-columns:1.15fr 1fr}}
+#lecteur .version{font-size:12px;color:var(--ink2);display:block;margin-bottom:12px}
+.film{position:relative;overflow:hidden;border-radius:16px;aspect-ratio:1.35;background:radial-gradient(ellipse at 50% 82%,#555,#111 68%,#080808);box-shadow:inset 0 0 0 1px var(--line2)}
+.film .planet{position:absolute;z-index:1;top:38%;left:50%;width:35%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 30% 20%,#fff,#ccc 25%,#555 56%,#171717 72%);box-shadow:0 0 30px #fff3}
+.film .planet::after{content:"";position:absolute;inset:30% -56%;border:2px solid #fff9;border-top-color:transparent;border-radius:50%;transform:rotate(-25deg)}
+.film .orbit{position:absolute;inset:0 0 24%;transform:rotate(-25deg)}
+.film .orbit i{position:absolute;top:50%;left:12%;width:7px;height:7px;border-radius:50%;background:white;box-shadow:0 0 9px white}
+.film .transport{position:absolute;z-index:2;inset:auto 9px 9px;display:flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:13px;background:#111e;padding:4px}
+.film button{border:0;border-radius:9px;min-width:32px;height:32px;background:var(--bg3);cursor:pointer;font-size:13px}
+.film button:hover{background:#444}
+.film input{flex:1;width:0;accent-color:white;cursor:pointer}
 
 /* téléchargement */
 .dl{background:linear-gradient(180deg,var(--bg) 0,#101012 100%)}
@@ -527,7 +539,23 @@ footer .wrap{display:flex;gap:16px;align-items:center;justify-content:space-betw
       <h2 class="words split-me">Tout ce qu'il faut, <em>rien de trop.</em></h2>
       <p class="lead" style="margin-top:18px">Les bonnes idées des grands navigateurs, rangées sans encombrer la barre.</p>
     </div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid">
+      <article class="feat reveal" id="lecteur">
+        <div>
+          <span class="version">À partir de Nexa 3.21</span>
+          <h3>Lecteur multimédia</h3>
+          <p>Règle la vitesse, la qualité et les sous-titres sur les vidéos compatibles. Sur YouTube, choisis aussi la piste audio quand elle existe. Alt+V te ramène au lecteur du site.</p>
+        </div>
+        <div class="film" role="group" aria-label="Démo du lecteur Nexa">
+          <div class="planet"></div><div class="orbit"><i></i></div>
+          <div class="transport">
+            <button type="button" aria-label="Lire la démo">▶</button>
+            <input type="range" min="0" max="1000" value="200" aria-label="Position dans la démo">
+            <button type="button" aria-label="Changer la vitesse de lecture">1×</button>
+          </div>
+        </div>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -709,6 +737,7 @@ const CMDS = [
   ['Activer le VPN (Cloudflare WARP)', '', () => toast('VPN actif · ton adresse IP est masquée')],
   ['Définir Nexa comme navigateur par défaut', '', () => toast('Un clic dans les Paramètres, et tous tes liens s\'ouvrent ici')],
   ['Capture d\'écran de la page', 'Ctrl+Maj+S', () => toast('Capture enregistrée dans Images\\Nexa')],
+  ['Lecteur multimédia Nexa', 'Alt+V', () => document.getElementById('lecteur').scrollIntoView({block:'center'})],
   ['Image dans l\'image', 'Alt+P', () => toast('La vidéo flotte au-dessus de tes fenêtres')],
 ];
 function openSite(i) { const a = tabs.find((t) => t.id === active); Object.assign(a, { ...SITES[i], id: a.id, zz: false }); select(a.id); }
@@ -940,7 +969,41 @@ function countTo(el, to) {
     ['Toujours à jour', 'Les nouvelles versions s\'installent toutes seules au démarrage.', P('<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/>')],
     ['Ton navigateur par défaut', 'Un clic, et les liens de tes mails, de Discord ou de tes documents s\'ouvrent dans Nexa.', P('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')],
   ];
-  $('#grid').innerHTML = F.map(([t, d, i], k) => `<article class="feat reveal" style="--k:${k % 4}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></article>`).join('');
+  const [play, speed] = document.querySelectorAll('#lecteur button');
+  const slider = $('#lecteur input'), dot = $('#lecteur i');
+  const rates = [1, 1.5, 2, 0.5];
+  let rate = 0, pos = Number(slider.value), last = 0, frame = 0;
+  function paint() {
+    const a = pos * Math.PI / 500;
+    dot.style.left = (50 - Math.cos(a) * 40) + '%';
+    dot.style.top = (50 - Math.sin(a) * 15) + '%';
+    dot.parentNode.style.zIndex = pos < 500 ? '0' : '1';
+    slider.value = Math.round(pos);
+    slider.setAttribute('aria-valuetext', Math.round(pos / 10) + ' %');
+  }
+  function tick(now) {
+    pos = (pos + Math.max(0, now - last) * rates[rate] / 10) % 1000;
+    last = now;
+    paint();
+    frame = requestAnimationFrame(tick);
+  }
+  play.onclick = () => {
+    if (frame) { cancelAnimationFrame(frame); frame = 0; }
+    else { last = performance.now(); frame = requestAnimationFrame(tick); }
+    play.textContent = frame ? 'Ⅱ' : '▶';
+    play.setAttribute('aria-label', frame ? 'Mettre la démo en pause' : 'Lire la démo');
+  };
+  speed.onclick = () => {
+    rate = (rate + 1) % rates.length;
+    speed.textContent = rates[rate].toLocaleString('fr-FR') + '×';
+    speed.setAttribute('aria-label', 'Vitesse ' + speed.textContent + ' · Changer la vitesse');
+  };
+  slider.oninput = () => { pos = Number(slider.value); paint(); };
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting && frame) play.click();
+  }).observe($('#lecteur'));
+  paint();
+  $('#grid').insertAdjacentHTML('beforeend', F.map(([t, d, i], k) => `<article class="feat reveal" style="--k:${k % 4}"><div class="ic">${i}</div><h3>${t}</h3><p>${d}</p></article>`).join(''));
   $('#grid').addEventListener('pointermove', (e) => { const c = e.target.closest('.feat'); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty('--x', `${e.clientX - r.left}px`); c.style.setProperty('--y', `${e.clientY - r.top}px`); });
 }
 
@@ -973,7 +1036,7 @@ if (reduce) document.documentElement.classList.add('rm');
 requestAnimationFrame(() => document.querySelector('.hero h1').classList.add('go'));
 
 /* ───── Bandeau de mots qui glisse avec la molette ───── */
-const WORDS = ['Pubs bloquées', 'Cookies refusés', 'Onglets endormis', 'Hey Nexa', 'Traduction hors ligne', 'Écran scindé', 'VPN par site', 'Mode Performance', 'Extensions Chrome', 'Espaces de travail', 'Ta musique à la voix', 'Recherche par image'];
+const WORDS = ['Pubs bloquées', 'Cookies refusés', 'Onglets endormis', 'Hey Nexa', 'Lecteur multimédia', 'Traduction hors ligne', 'Écran scindé', 'VPN par site', 'Mode Performance', 'Extensions Chrome', 'Espaces de travail', 'Ta musique à la voix', 'Recherche par image'];
 const fillMq = (el, list) => { const one = list.map((w) => `<span>${w}</span><b></b>`).join(''); el.innerHTML = one + one + one; };
 fillMq($('#mq1'), WORDS); fillMq($('#mq2'), [...WORDS].reverse());
 
